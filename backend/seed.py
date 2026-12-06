@@ -45,44 +45,32 @@ DEFAULT_CourseOfferings = [
     CourseOffering(id=4, university_department_id=1, semester=5, course_id=4),
     CourseOffering(id=5, university_department_id=1, semester=5, course_id=5),
     CourseOffering(id=6, university_department_id=2, semester=1, course_id=1),
-    CourseOffering(id=6, university_department_id=2, semester=4, course_id=3),
+    CourseOffering(id=7, university_department_id=2, semester=4, course_id=3),
 ]
 
 
 def init_db():
-    # add data into actual db column
+    # add data into actual db columns
     db = SessionLocal()
-
-    count = db.query(University).count()  # gives the count of rows of table
-
-    try: 
-        if count == 0:
-            for uni in DEFAULT_UNIVERSITIES:
-                db.add(uni)
-                db.flush()
-
-            for dep in DEFAULT_DEPARTMENTS:
-                db.add(dep)
-                db.flush()
-
-            for course in DEFAULT_COURSES:
-                db.add(course)
-                db.flush()
-
-            for x in DEFAULT_UniversityDepartments:
-                db.add(x)
-                db.flush()
-
-            for y in DEFAULT_CourseOfferings:
-                db.add(y)
-                db.flush()
-
+    try:
+        if db.query(University).count() == 0:
+            db.add_all(DEFAULT_UNIVERSITIES)
+            db.add_all(DEFAULT_DEPARTMENTS)
+            db.add_all(DEFAULT_COURSES)
+            db.flush()  # parents must exist before children, transaction is not comitted yet and following table uses fk
+            db.add_all(DEFAULT_UniversityDepartments)
+            db.flush()  # flush() sends your pending changes(e.g., INSERT, UPDATE) to the db without committing the transaction
+            db.add_all(DEFAULT_CourseOfferings)
             db.commit()
             print("Default data added to database successfully")
-            db.close()
-    except:
-        print("Error occured while adding data into database tables")
-
+        else:
+            print("Database already seeded, skipping")
+    except Exception as e:
+        db.rollback()
+        print(f"Error occurred while adding data: {e}")
+        raise
+    finally:
+        db.close()
 
 
 if __name__ == "__main__":

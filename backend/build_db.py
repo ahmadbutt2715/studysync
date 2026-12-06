@@ -8,7 +8,7 @@ def build_db():
         print("Database tables created successfully")
     except:
         print("Error occured while creating database tables")
-        print("Make sure pg admin is running")
+        print("Make sure the PostgreSQL server is running and the database exists")
 
 
 
