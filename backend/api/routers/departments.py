@@ -15,7 +15,7 @@ def get_departments(university_id: int):
     db = SessionLocal()
 
     query = (
-        select(UniversityDepartment.id, UniversityDepartment.department_id, Department.name)
+        select(UniversityDepartment.department_id, Department.name)
         .join(Department, Department.id == UniversityDepartment.department_id)
         .where(UniversityDepartment.university_id == university_id)
     )
@@ -25,5 +25,5 @@ def get_departments(university_id: int):
 
 
     # [{id: 1, department_id: 1, name: "Computer Science"}]
-    return [{"id": row.id, "department_id": row.department_id, "name": row.name} for row in rows]
+    return [{"id": row.department_id, "name": row.name} for row in rows]
     

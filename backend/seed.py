@@ -39,13 +39,13 @@ DEFAULT_UniversityDepartments = [
 ]
 
 DEFAULT_CourseOfferings = [
-    CourseOffering(id=1, university_department_id=1, semester=1, course_id=1),
-    CourseOffering(id=2, university_department_id=1, semester=2, course_id=2),
-    CourseOffering(id=3, university_department_id=1, semester=3, course_id=3),
-    CourseOffering(id=4, university_department_id=1, semester=5, course_id=4),
-    CourseOffering(id=5, university_department_id=1, semester=5, course_id=5),
-    CourseOffering(id=6, university_department_id=2, semester=1, course_id=1),
-    CourseOffering(id=7, university_department_id=2, semester=4, course_id=3),
+    CourseOffering(id=1, university_id=1, department_id=1, semester=1, course_id=1),
+    CourseOffering(id=2, university_id=1, department_id=1, semester=2, course_id=2),
+    CourseOffering(id=3, university_id=1, department_id=1, semester=3, course_id=3),
+    CourseOffering(id=4, university_id=1, department_id=1, semester=5, course_id=4),
+    CourseOffering(id=5, university_id=1, department_id=1, semester=5, course_id=5),
+    CourseOffering(id=6, university_id=2, department_id=1, semester=1, course_id=1),
+    CourseOffering(id=7, university_id=2, department_id=1, semester=4, course_id=3),
 ]
 
 

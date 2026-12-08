@@ -8,14 +8,14 @@ from sqlalchemy import select, and_
 
 router = APIRouter(prefix="/courses", tags=["Courses"])
 
-@router.get("/{university_department_id}/{semester}")
-def get_courses(university_department_id: int, semester: int):
+@router.get("/{university_id}/{department_id}/{semester}")
+def get_courses(university_id: int, department_id: int, semester: int):
     db = SessionLocal()
 
     query = (
         select(CourseOffering.course_id, Course.name)
         .join(Course, Course.id == CourseOffering.course_id)
-        .where(and_(CourseOffering.university_department_id == university_department_id, CourseOffering.semester == semester))
+        .where(and_(CourseOffering.university_id == university_id, CourseOffering.department_id == department_id, CourseOffering.semester == semester))
     )
     rows = db.execute(query).all()      # list of Rows
 

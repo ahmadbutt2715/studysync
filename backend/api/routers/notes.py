@@ -86,7 +86,7 @@ async def upload_note(
                 if size > MAX_FILE_SIZE:
                     raise HTTPException(
                         status_code=413,
-                        detail=f"PDF must be not be larger than {MAX_MB} MB",
+                        detail=f"PDF must not be larger than {MAX_MB} MB",
                     )
 
                 destination.write(chunk)
