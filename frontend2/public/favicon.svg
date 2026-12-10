@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="StudySync">
+  <rect x="3" y="3" width="58" height="58" rx="13" fill="#1D4ED8"/>
+  <path d="M32 19.5c-4.7-3.1-10.2-3.1-16-1.2v26.2c5.8-1.9 11.3-1.9 16 1.2 4.7-3.1 10.2-3.1 16-1.2V18.3c-5.8-1.9-11.3-1.9-16 1.2Z" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 20v25.7" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+</svg>
