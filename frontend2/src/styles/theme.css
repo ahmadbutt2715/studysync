@@ -1,0 +1,86 @@
+
+:root {
+  /* Primary */
+  --primary: #1D4ED8;
+  --primary-hover: #1E40AF;
+  --primary-pressed: #1E3A8A;
+  --on-primary: #FFFFFF;
+
+  /* Primary container */
+  --primary-container: #EBF2FF;
+  --on-primary-container: #001E6C;
+
+  /* Secondary */
+  --secondary: #EBF2FF;
+  --on-secondary: #1A2238;
+  --secondary-container: #DCE6F7;
+
+  /* Background */
+  --background: #F8FAFC;
+  --on-background: #1A2238;
+
+  /* Surface */
+  --surface: #FFFFFF;
+  --on-surface: #1A2238;
+  --surface-container-low: #F8FAFC;
+  --surface-container: #EFF4FF;
+  --surface-container-high: #E0EAFF;
+
+  /* Text */
+  --on-surface-variant: #475569;
+
+  /* Borders */
+  --outline: #64748B;
+  --outline-variant: #E2E8F0;
+
+  /* Success */
+  --success: #006E2D;
+  --on-success: #FFFFFF;
+  --success-container: #C5FFC8;
+  --on-success-container: #003914;
+
+  /* Error */
+  --error: #BA1A1A;
+  --on-error: #FFFFFF;
+  --error-container: #FFDAD6;
+  --on-error-container: #410002;
+}
+
+/* Tailwind color utilities */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-on-primary: var(--on-primary);
+
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-secondary-container: var(--secondary-container);
+
+  --color-background: var(--background);
+  --color-on-background: var(--on-background);
+
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+
+  --color-on-surface-variant: var(--on-surface-variant);
+
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+
+  --color-success: var(--success);
+  --color-on-success: var(--on-success);
+  --color-success-container: var(--success-container);
+  --color-on-success-container: var(--on-success-container);
+
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+}
