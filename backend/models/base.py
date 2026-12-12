@@ -1,3 +1,10 @@
-from sqlalchemy.orm import declarative_base
+# from sqlalchemy.orm import declarative_base
 
-Base = declarative_base()      # this Base object should be used by all models
+# Base = declarative_base()  # this Base object should be used by all models
+
+
+from sqlalchemy.orm import DeclarativeBase
+
+
+class Base(DeclarativeBase):
+    pass

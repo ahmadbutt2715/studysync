@@ -20,7 +20,7 @@
 #### 5. Setup your PostgreSQL and make a db with name "studysync"
 
 
-#### 6. Copy the .env.example as .eve and set environmental variables there
+#### 6. Copy the .env.example as .env and set environmental variables there
 `cp .env.example .env`
 
 

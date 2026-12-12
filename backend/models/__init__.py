@@ -4,3 +4,12 @@ from .departments_model import Department
 from .courses_model import Course
 from .university_departments_model import UniversityDepartment
 from .course_offering_model import CourseOffering
+
+__all__ = [
+    "Base",
+    "University",
+    "Department",
+    "Course",
+    "UniversityDepartment",
+    "CourseOffering",
+]
