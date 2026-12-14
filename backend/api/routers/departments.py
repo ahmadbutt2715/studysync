@@ -19,34 +19,35 @@ def get_departments(university_id: int):
 
     try:
 
-        # Check for the university in the database
-
-        check_university = (
-            db.query(University).filter(University.id == university_id).first()
-        )
-
-        if not check_university:
-            raise HTTPException(status_code=404, detail="No university found.")
-
-        # Check for the department of the university of university_id in the database
-
-        check_university_department = (
-            db.query(UniversityDepartment)
-            .filter(UniversityDepartment.university_id == university_id)
-            .first()
-        )
-
-        if not check_university_department:
-            raise HTTPException(
-                status_code=404, detail="No department found for this university."
-            )
-
         query = (
             select(UniversityDepartment.department_id, Department.name)
             .join(Department, Department.id == UniversityDepartment.department_id)
             .where(UniversityDepartment.university_id == university_id)
         )
-        rows = db.execute(query)  # list of Rows
+        rows = db.execute(query).all()  # list of Rows
+
+        if not rows:
+            # Check for the university in the database
+
+            check_university = (
+                db.query(University).filter(University.id == university_id).first()
+            )
+
+            if not check_university:
+                raise HTTPException(status_code=404, detail="No university found.")
+
+            # Check for the department of the university of university_id in the database
+
+            check_university_department = (
+                db.query(UniversityDepartment)
+                .filter(UniversityDepartment.university_id == university_id)
+                .first()
+            )
+
+            if not check_university_department:
+                raise HTTPException(
+                    status_code=404, detail="No department found for this university."
+                )
 
     except SQLAlchemyError:
         raise HTTPException(
