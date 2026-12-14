@@ -1,4 +1,7 @@
-## Backend Setup
+## Prerequisites: Python 3.11+, PostgreSQL 18+
+
+
+#### Backend Setup
 
 
 #### 1. Create python virtual environment

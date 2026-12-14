@@ -1,6 +1,6 @@
 ## React Frontend setup
 
-#### Prerequisites: node, and npm
+#### Prerequisites: Node.js 20+
 
 
 #### 1. Install dependencies
