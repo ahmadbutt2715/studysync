@@ -31,19 +31,25 @@ def get_courses(
         # Check semester
         if semester < 1 or semester > 8:
             raise HTTPException(status_code=400, detail="Semester must be from 1 to 8")
-
-        query = (
-            select(CourseOffering.course_id, Course.name)
-            .join(Course, Course.id == CourseOffering.course_id)
-            .where(
-                and_(
-                    CourseOffering.university_id == university_id,
-                    CourseOffering.department_id == department_id,
-                    CourseOffering.semester == semester,
+        
+        if university_id == 0:
+            # If university_id is 0, return all courses
+            rows = db.query(Course).all()
+            # [{id: 1, name: "Programming Fundamental"}]
+            return [{"id": row.id, "name": row.name} for row in rows]
+        else:
+            query = (
+                select(CourseOffering.course_id, Course.name)
+                .join(Course, Course.id == CourseOffering.course_id)
+                .where(
+                    and_(
+                        CourseOffering.university_id == university_id,
+                        CourseOffering.department_id == department_id,
+                        CourseOffering.semester == semester,
+                    )
                 )
             )
-        )
-        rows = db.execute(query).all()  # list of Rows
+            rows = db.execute(query).all()  # list of Rows
 
         if not rows:
 
