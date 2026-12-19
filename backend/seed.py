@@ -45,7 +45,7 @@ DEFAULT_CourseOfferings = [
     CourseOffering(id=4, university_department_id=1, semester=5, course_id=4),
     CourseOffering(id=5, university_department_id=1, semester=5, course_id=5),
     CourseOffering(id=6, university_department_id=2, semester=1, course_id=1),
-    CourseOffering(id=6, university_department_id=2, semester=4, course_id=3),
+    CourseOffering(id=7, university_department_id=2, semester=4, course_id=3),
 ]
 
 

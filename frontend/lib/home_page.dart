@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'upload_screen.dart';
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -101,9 +103,15 @@ class _HomePageState extends State<HomePage> {
               icon: const Icon(Icons.attach_file),
               label: Text(_fileName ?? 'Choose file'),
             ),
-            FilledButton(
-              onPressed: _upload,
-              child: const Text('Upload'),
+            FilledButton(onPressed: _upload, child: const Text('Upload')),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const UploadScreen()),
+                );
+              },
+              child: const Text("Go to Upload"),
             ),
           ],
         ),
