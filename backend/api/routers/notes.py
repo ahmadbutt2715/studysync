@@ -5,6 +5,8 @@ from uuid import uuid4
 import boto3
 import os
 from dotenv import load_dotenv
+from models.notes_model import Note
+from db.session import SessionLocal
 
 router = APIRouter(prefix="/notes", tags=["Notes"])
 
@@ -37,7 +39,7 @@ async def upload_note(
     title: str = Form(...),
     university_id: int = Form(...),
     department_id: int = Form(...),
-    semester_id: int = Form(...),
+    semester: int = Form(...),
     course_id: int = Form(...),
     file: UploadFile = File(...),
 ):
@@ -71,21 +73,42 @@ async def upload_note(
     
     
     # 1. Generate a unique filename
-    file_id = uuid4().hex
-
+    file_name = uuid4().hex
+   
     # 2. Upload to S3 using boto3 object
-    s3.upload_fileobj(file.file, S3_BUCKET_NAME, f"{file_id}.pdf")    # FILE_OBJ, S3_BUCKET_NAME, FILE_NAME
+    s3.upload_fileobj(file.file, S3_BUCKET_NAME, f"{file_name}.pdf")    # FILE_OBJ, S3_BUCKET_NAME, FILE_NAME
+    
+    s3_key = f"{file_name}.pdf"
+
+    db = SessionLocal()
+    try:
+        # 3. Save the file metadata to the database
+        new_note = Note(
+            title=title,
+            university_id=university_id,
+            department_id=department_id,
+            semester=semester,
+            course_id=course_id,
+            s3_key=s3_key,
+        )
+        db.add(new_note)
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        print(f"Error occurred while saving note: {e}")
+        raise
+    finally:
+        db.close()
     
     
     
     return {
         "message": "Notes uploaded successfully",
         "note": {
-            "id": file_id,
             "title": title,
             "university_id": university_id,
             "department_id": department_id,
-            "semester_id": semester_id,
+            "semester": semester,
             "course_id": course_id,
         },
     }
