@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'app_colors.dart';
 import 'home_page.dart';
-
-
 
 void main() {
   runApp(const MainApp());
@@ -21,18 +20,18 @@ class MainApp extends StatelessWidget {
           primary: primary,
           onPrimary: textOnPrimary,
           error: error,
-          surface: Colors.white,
+          surface: textOnPrimary,
           onSurface: textPrimary,
           onSurfaceVariant: textSecondary,
         ),
         scaffoldBackgroundColor: background,
         inputDecorationTheme: const InputDecorationThemeData(
           filled: true,
-          fillColor: Colors.white,
+          fillColor: textOnPrimary,
           border: OutlineInputBorder(),
         ),
       ),
-      home: const HomePage(),
+      home: HomePage(),
     );
   }
 }
