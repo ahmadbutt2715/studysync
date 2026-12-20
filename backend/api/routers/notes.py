@@ -1,121 +1,91 @@
 # /api/v1/notes
 
 from fastapi import APIRouter, UploadFile, Form, File, HTTPException
-from pathlib import Path
 from uuid import uuid4
-from .universities import get_all_universities
-
+import boto3
+import os
+from dotenv import load_dotenv
 
 router = APIRouter(prefix="/notes", tags=["Notes"])
 
+# Load variables from .env
+load_dotenv()
 
-# Ensure uploads folder exist
-UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads" / "notes"    # later use S3 bucket on AWS
+# Access environment variables to upload on s3
+AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
+AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
+AWS_DEFAULT_REGION = os.getenv("AWS_DEFAULT_REGION")
+S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
 
-UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+# boto3 client object that will upload the file
+s3 = boto3.client(
+    "s3",
+    aws_access_key_id=AWS_ACCESS_KEY_ID,
+    aws_secret_access_key=AWS_SECRET_ACCESS_KEY,
+    region_name=AWS_DEFAULT_REGION,
+)
+
+
 
 MAX_MB = 10
 MAX_FILE_SIZE = MAX_MB * 1024 * 1024  # 10 MB
 
 
-ALLOWED_UNIVERSITIES = {uni["name"] for uni in get_all_universities()}
-
 @router.post("/upload")
 async def upload_note(
     title: str = Form(...),
-    university: str = Form(...),
-    department: str = Form(...),
-    semester: int = Form(...),
-    course: str = Form(...),
+    university_id: int = Form(...),
+    department_id: int = Form(...),
+    semester_id: int = Form(...),
+    course_id: int = Form(...),
     file: UploadFile = File(...),
 ):
-    # Validate university
-    if university not in ALLOWED_UNIVERSITIES:
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid university selected"
-            )
 
     # Although file is mandatory, just for safty purpose check if file is not selected 
-    if not file.filename:
-        raise HTTPException(
-            status_code=400,
-            detail="File not selected",
-        ) 
+    if not file.filename:raise HTTPException(status_code=400,detail="File not selected",) 
 
     # Check file extension for .pdf
-    if not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(
-            status_code=400,
-            detail="Only PDF files are allowed",
-        )
+    if not file.filename.lower().endswith(".pdf"):raise HTTPException(status_code=400,detail="Only PDF files are allowed",)
 
-    # Check content type
     # A user could rename a text file: notes.txt → notes.pdf, so also check content type 
     if file.content_type != "application/pdf":
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid file content type",
-        )
+        raise HTTPException(status_code=400,detail="Invalid file content type",)
 
-    # Generate a unique filename
+    if not file.size:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty")
+
+    if file.size > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail=f"PDF must not be larger than {MAX_MB} MB")
+
+    # Every PDF begins with a short signature (a "magic number") such as %PDF-1.7, where the number is the version
+    if await file.read(5) != b"%PDF-":
+        raise HTTPException(status_code=400, detail="Invalid PDF file")
+
+
+    # moves the file pointer (also called a cursor) back to the start of the file
+    await file.seek(0)  # rewind before uploading
+        
+
+    # FILE IS READY TO UPLOAD
+    
+    
+    # 1. Generate a unique filename
     file_id = uuid4().hex
-    file_path = UPLOAD_DIR / f"{file_id}.pdf"
 
-
-    size = 0
-    first_chunk = True
-
-    try:
-        with file_path.open("wb") as destination:
-            while chunk := await file.read(1024 * 1024):
-
-                # Check PDF signature in the first chunk
-                if first_chunk:
-                    if not chunk.startswith(b"%PDF-"):
-                        raise HTTPException(
-                            status_code=400,
-                            detail="Invalid PDF file",
-                        )
-
-                    first_chunk = False     # verified PDF signature so make the condition False 
-
-
-                size += len(chunk)
-
-                if size > MAX_FILE_SIZE:
-                    raise HTTPException(
-                        status_code=413,
-                        detail=f"PDF must not be larger than {MAX_MB} MB",
-                    )
-
-                destination.write(chunk)
-
-            # if loop not run even one time -> file was empty
-            if first_chunk:
-                raise HTTPException(
-                    status_code=400,
-                    detail="Uploaded file is empty",
-                )
-
-    # delete the file_path greater than MAX_FILE_SIZE
-    except Exception:
-        file_path.unlink(missing_ok=True)
-        raise
-
-    finally:
-        await file.close()
-
+    # 2. Upload to S3 using boto3 object
+    s3.upload_fileobj(file.file, S3_BUCKET_NAME, f"{file_id}.pdf")    # FILE_OBJ, S3_BUCKET_NAME, FILE_NAME
+    
+    
+    
     return {
         "message": "Notes uploaded successfully",
         "note": {
             "id": file_id,
             "title": title,
-            "university": university,
-            "department": department,
-            "semester": semester,
-            "course": course,
-            "filename": file_path.name,
-            "size": size,
+            "university_id": university_id,
+            "department_id": department_id,
+            "semester_id": semester_id,
+            "course_id": course_id,
         },
     }

@@ -28,6 +28,15 @@ DEFAULT_COURSES = [
     Course(id=3, name="Data Structures"),
     Course(id=4, name="Operating System"),
     Course(id=5, name="Web Technologies"),
+    Course(id=6, name="Mobile Application Development"),
+    Course(id=7, name="Computer Architecture"),
+    Course(id=8, name="HCI and Computer Graphics"),
+    Course(id=9, name="Management"),
+    Course(id=10, name="Functional English"),
+    Course(id=11, name="Discrete Mathematics"),
+    Course(id=12, name="Artificial Inteligence"),
+    Course(id=13, name="Digital Logic Design"),
+    Course(id=14, name="Applied Physics"),
 ]
 
 DEFAULT_UniversityDepartments = [
@@ -39,13 +48,22 @@ DEFAULT_UniversityDepartments = [
 ]
 
 DEFAULT_CourseOfferings = [
-    CourseOffering(id=1, university_department_id=1, semester=1, course_id=1),
-    CourseOffering(id=2, university_department_id=1, semester=2, course_id=2),
-    CourseOffering(id=3, university_department_id=1, semester=3, course_id=3),
-    CourseOffering(id=4, university_department_id=1, semester=5, course_id=4),
-    CourseOffering(id=5, university_department_id=1, semester=5, course_id=5),
-    CourseOffering(id=6, university_department_id=2, semester=1, course_id=1),
-    CourseOffering(id=6, university_department_id=2, semester=4, course_id=3),
+    CourseOffering(id=1, university_id=1, department_id=1, semester=1, course_id=1),
+    CourseOffering(id=12, university_id=1, department_id=1, semester=1, course_id=10),
+    CourseOffering(id=13, university_id=1, department_id=1, semester=1, course_id=11),
+    CourseOffering(id=14, university_id=1, department_id=1, semester=3, course_id=12),
+    CourseOffering(id=15, university_id=1, department_id=1, semester=3, course_id=13),
+    CourseOffering(id=16, university_id=1, department_id=1, semester=4, course_id=14),
+    CourseOffering(id=2, university_id=1, department_id=1, semester=2, course_id=2),
+    CourseOffering(id=3, university_id=1, department_id=1, semester=3, course_id=3),
+    CourseOffering(id=4, university_id=1, department_id=1, semester=5, course_id=4),
+    CourseOffering(id=5, university_id=1, department_id=1, semester=5, course_id=5),
+    CourseOffering(id=6, university_id=1, department_id=1, semester=5, course_id=6),
+    CourseOffering(id=7, university_id=1, department_id=1, semester=5, course_id=7),
+    CourseOffering(id=8, university_id=1, department_id=1, semester=5, course_id=8),
+    CourseOffering(id=9, university_id=1, department_id=1, semester=5, course_id=9),
+    CourseOffering(id=10, university_id=2, department_id=1, semester=1, course_id=1),
+    CourseOffering(id=11, university_id=2, department_id=1, semester=4, course_id=3),
 ]
 
 
