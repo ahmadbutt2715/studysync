@@ -1,6 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 
+const _fieldBorder = OutlineInputBorder(
+  borderRadius: BorderRadius.all(Radius.circular(8)),
+  borderSide: BorderSide(color: Color(0xFFDDE3EC)),
+);
+const _fieldLabelStyle = TextStyle(fontSize: 14, color: Color(0xFF0F172A));
+
 class UploadScreen extends StatefulWidget {
   const UploadScreen({super.key});
   @override
@@ -14,7 +20,7 @@ class _UploadScreenState extends State<UploadScreen> {
   Future<void> pickFile() async {
     PlatformFile? file = await FilePicker.pickFile(
       type: FileType.custom,
-      allowedExtensions: ['pdf', 'pptx', 'doc', 'docx'],
+      allowedExtensions: ['pdf'],
     );
 
     if (file != null) {
@@ -43,143 +49,152 @@ class _UploadScreenState extends State<UploadScreen> {
         width: double.infinity,
 
         color: const Color.fromARGB(255, 245, 247, 247),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-              width: double.infinity,
-              color: const Color.fromARGB(255, 250, 250, 250),
-              child: Text(
-                'Resource Type',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+                width: double.infinity,
+                color: const Color.fromARGB(255, 250, 250, 250),
+                child: Text(
+                  'Resource Type',
+                  style: TextStyle(fontSize: 16, color: Color(0xFF0F172A)),
+                ),
               ),
-            ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
 
-              child: Row(
-                children: [
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: selectedType == 'Lecture Notes'
-                          ? const Color(0xFF1D4ED8)
-                          : Colors.white,
-                      foregroundColor: selectedType == 'Lecture Notes'
-                          ? Colors.white
-                          : Colors.black,
+                child: Row(
+                  children: [
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: selectedType == 'Lecture Notes'
+                            ? const Color(0xFF1D4ED8)
+                            : Colors.white,
+                        foregroundColor: selectedType == 'Lecture Notes'
+                            ? Colors.white
+                            : Colors.black,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          selectedType = 'Lecture Notes';
+                        });
+                        // Handle button press
+                      },
+                      child: const Text('Lecture Notes'),
                     ),
-                    onPressed: () {
-                      setState(() {
-                        selectedType = 'Lecture Notes';
-                      });
-                      // Handle button press
-                    },
-                    child: const Text('Lecture Notes'),
-                  ),
-                  SizedBox(width: 10), // Add some spacing between buttons
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: selectedType == 'Past Papers'
-                          ? const Color(0xFF1D4ED8)
-                          : Colors.white,
-                      foregroundColor: selectedType == 'Past Papers'
-                          ? Colors.white
-                          : Colors.black,
+                    SizedBox(width: 10), // Add some spacing between buttons
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: selectedType == 'Past Papers'
+                            ? const Color(0xFF1D4ED8)
+                            : Colors.white,
+                        foregroundColor: selectedType == 'Past Papers'
+                            ? Colors.white
+                            : Colors.black,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          selectedType = 'Past Papers';
+                        }); // Handle button press
+                      },
+                      child: const Text('Past Papers'),
                     ),
-                    onPressed: () {
-                      setState(() {
-                        selectedType = 'Past Papers';
-                      }); // Handle button press
-                    },
-                    child: const Text('Past Papers'),
-                  ),
-                  SizedBox(width: 10), // Add some spacing between buttons
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: selectedType == "Slides"
-                          ? const Color(0xFF1D4ED8)
-                          : Colors.white,
-                      foregroundColor: selectedType == 'Slides'
-                          ? Colors.white
-                          : Colors.black,
+                    SizedBox(width: 10), // Add some spacing between buttons
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: selectedType == "Slides"
+                            ? const Color(0xFF1D4ED8)
+                            : Colors.white,
+                        foregroundColor: selectedType == 'Slides'
+                            ? Colors.white
+                            : Colors.black,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          selectedType = "Slides";
+                        }); // Handle button press
+                      },
+                      child: const Text('Slides'),
                     ),
-                    onPressed: () {
-                      setState(() {
-                        selectedType = "Slides";
-                      }); // Handle button press
-                    },
-                    child: const Text('Slides'),
-                  ),
-                  SizedBox(width: 10), // Add some spacing between buttons
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: selectedType == 'Study'
-                          ? const Color(0xFF1D4ED8)
-                          : Colors.white,
-                      foregroundColor: selectedType == 'Study'
-                          ? Colors.white
-                          : Colors.black,
+                    SizedBox(width: 10), // Add some spacing between buttons
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: selectedType == 'Study'
+                            ? const Color(0xFF1D4ED8)
+                            : Colors.white,
+                        foregroundColor: selectedType == 'Study'
+                            ? Colors.white
+                            : Colors.black,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          selectedType = 'Study';
+                        });
+                        // Handle button press
+                      },
+                      child: const Text('Study'),
                     ),
-                    onPressed: () {
-                      setState(() {
-                        selectedType = 'Study';
-                      });
-                      // Handle button press
-                    },
-                    child: const Text('Study'),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-              width: double.infinity,
-              color: Colors.white,
-              child: Column(
-                children: [
-                  Form(
-                    child: Expanded(
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(24),
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: const Color(0xFFDDE3EC)),
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x140F172A),
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Form(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Note Title',
+                          const Text(
+                            'Note Details',
                             style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: Color(0xFF0F172A),
                             ),
                           ),
+                          const SizedBox(height: 24),
+                          const Text('Note Title', style: _fieldLabelStyle),
+                          const SizedBox(height: 8),
                           TextFormField(
                             decoration: const InputDecoration(
-                              labelText: 'Title',
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(15),
-                                ),
+                              hintText:
+                                  "e.g. Trees, Graphs & Dijkstra's Algorithm",
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 22,
                               ),
+                              border: _fieldBorder,
                             ),
                           ),
-                          SizedBox(
-                            height: 15,
-                          ), // Add some spacing between the dropdowns
-                          Text(
-                            'University',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          const SizedBox(height: 28),
+                          const Text('University', style: _fieldLabelStyle),
+                          const SizedBox(height: 8),
                           DropdownButtonFormField<String>(
                             menuMaxHeight: 200,
                             isExpanded: true,
                             decoration: const InputDecoration(
-                              labelText: 'Select your University',
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(15),
-                                ),
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
                               ),
+                              border: _fieldBorder,
                             ),
+                            hint: const Text('Select your university'),
                             items: [
                               DropdownMenuItem(
                                 value: 'Arid university',
@@ -200,33 +215,29 @@ class _UploadScreenState extends State<UploadScreen> {
                             ],
                             onChanged: (value) {},
                           ),
-                          SizedBox(
-                            height: 15,
-                          ), // Add some spacing between the dropdowns
+                          const SizedBox(height: 24),
                           Row(
                             children: [
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    const Text(
                                       'Department',
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      style: _fieldLabelStyle,
                                     ),
+                                    const SizedBox(height: 8),
                                     DropdownButtonFormField<String>(
                                       menuMaxHeight: 200,
                                       isExpanded: true,
                                       decoration: const InputDecoration(
-                                        labelText: 'Department',
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.all(
-                                            Radius.circular(15),
-                                          ),
+                                        contentPadding: EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 10,
                                         ),
+                                        border: _fieldBorder,
                                       ),
+                                      hint: const Text('Select department'),
                                       items: [
                                         DropdownMenuItem(
                                           value: 'Computer Science',
@@ -254,31 +265,27 @@ class _UploadScreenState extends State<UploadScreen> {
                                   ],
                                 ),
                               ),
-                              SizedBox(
-                                width: 10,
-                              ), // Add some spacing between the dropdowns
+                              const SizedBox(width: 16),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    const Text(
                                       'Semester',
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      style: _fieldLabelStyle,
                                     ),
+                                    const SizedBox(height: 8),
                                     DropdownButtonFormField<String>(
                                       menuMaxHeight: 200,
                                       isExpanded: true,
                                       decoration: const InputDecoration(
-                                        labelText: 'Semester',
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.all(
-                                            Radius.circular(15),
-                                          ),
+                                        contentPadding: EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 10,
                                         ),
+                                        border: _fieldBorder,
                                       ),
+                                      hint: const Text('Select semester'),
                                       items: [
                                         DropdownMenuItem(
                                           value: 'Semester 1',
@@ -316,127 +323,215 @@ class _UploadScreenState extends State<UploadScreen> {
                               ),
                             ],
                           ),
-                          SizedBox(
-                            height: 15,
-                          ), // Add some spacing between the dropdowns
-                          Text(
-                            'Course',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          TextFormField(
+                          const SizedBox(height: 24),
+                          const Text('Course', style: _fieldLabelStyle),
+                          const SizedBox(height: 8),
+                          DropdownButtonFormField<String>(
+                            menuMaxHeight: 200,
+                            isExpanded: true,
+                            hint: const Text('Select course'),
                             decoration: const InputDecoration(
-                              labelText: 'Enter your Course',
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(15),
-                                ),
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
                               ),
+                              border: _fieldBorder,
                             ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'Programming',
+                                child: Text('Programming'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'Databases',
+                                child: Text('Databases'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'Networks',
+                                child: Text('Networks'),
+                              ),
+                            ],
+                            onChanged: (value) {},
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Container(
-              decoration: BoxDecoration(color: Colors.white),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Attachment',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        'PDF,PPTX,DOCS',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.black.withValues(alpha: 0.6),
-                          fontWeight: FontWeight.normal,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 15),
-                  Container(
-                    padding: EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      border: Border.all(color: Colors.grey.shade300),
-                      borderRadius: BorderRadius.circular(15),
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: const Color(0xFFDDE3EC)),
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x140F172A),
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
                     ),
-
-                    child: Row(
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Icon(
-                          Icons.cloud_upload_outlined,
-                          size: 25,
-                          color: Colors.blue,
+                        const Text('Attachment', style: _fieldLabelStyle),
+                        const Text(
+                          'PDF  ·  Max 10 MB',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF475569),
+                          ),
                         ),
-
-                        SizedBox(width: 10),
-
-                        if (selectedFile == null)
-                          ElevatedButton(
-                            onPressed: pickFile,
-                            child: Text('Choose File'),
-                          )
-                        else ...[
-                          Expanded(
-                            child: Text(
-                              selectedFile!.name,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-
-                          IconButton(
-                            onPressed: () {
-                              setState(() {
-                                selectedFile = null;
-                              });
-                            },
-                            icon: Icon(Icons.close, color: Colors.red),
-                          ),
-                        ],
                       ],
                     ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 15),
-            Container(
-              width: double.infinity,
-
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color.fromARGB(255, 10, 114, 234),
-                  foregroundColor: Colors.white,
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 178,
+                      child: CustomPaint(
+                        painter: _DashedBorderPainter(),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(6),
+                            onTap: selectedFile == null ? pickFile : null,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: selectedFile == null
+                                  ? Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Container(
+                                          width: 48,
+                                          height: 48,
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFEEF3FF),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: const Icon(
+                                            Icons.upload_file,
+                                            color: Color(0xFF315EFF),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 14),
+                                        const Text(
+                                          'Choose a PDF file',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            color: Color(0xFF0F172A),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        const Text(
+                                          'Select a file from your device',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: Color(0xFF475569),
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(
+                                          Icons.insert_drive_file_outlined,
+                                          color: Color(0xFF315EFF),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Flexible(
+                                          child: Text(
+                                            selectedFile!.name,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                        IconButton(
+                                          onPressed: () {
+                                            setState(() {
+                                              selectedFile = null;
+                                            });
+                                          },
+                                          icon: const Icon(
+                                            Icons.close,
+                                            color: Colors.red,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                onPressed: () {
-                  print('uploaded successfully');
-                },
-                child: Text(
-                  'Upload',
-                  style: TextStyle(
-                    color: const Color.fromARGB(255, 245, 243, 243),
+              ),
+              SizedBox(height: 15),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF304FDF),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      minimumSize: const Size.fromHeight(52),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    onPressed: () {
+                      print('uploaded successfully');
+                    },
+                    icon: const Icon(Icons.upload, size: 18),
+                    label: const Text('Upload Notes'),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+class _DashedBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFD8E1EF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0.5, 0.5, size.width - 1, size.height - 1),
+          const Radius.circular(6),
+        ),
+      );
+
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final end = distance + 5 < metric.length ? distance + 5 : metric.length;
+        canvas.drawPath(metric.extractPath(distance, end), paint);
+        distance += 9;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
