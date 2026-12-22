@@ -1,12 +1,15 @@
 # /api/v1/notes
 
-from fastapi import APIRouter, UploadFile, Form, File, HTTPException
+from fastapi import APIRouter, UploadFile, Form, File, HTTPException, Depends
 from uuid import uuid4
 import boto3
 import os
 from dotenv import load_dotenv
 from models.notes_model import Note
-from db.session import SessionLocal
+
+# Database dependency import
+from dependencies.database import get_db
+from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/notes", tags=["Notes"])
 
@@ -29,7 +32,6 @@ s3 = boto3.client(
 )
 
 
-
 MAX_MB = 10
 MAX_FILE_SIZE = MAX_MB * 1024 * 1024  # 10 MB
 
@@ -42,45 +44,57 @@ async def upload_note(
     semester: int = Form(...),
     course_id: int = Form(...),
     file: UploadFile = File(...),
+    db: Session = Depends(get_db),
 ):
 
-    # Although file is mandatory, just for safty purpose check if file is not selected 
-    if not file.filename:raise HTTPException(status_code=400,detail="File not selected",) 
+    # Although file is mandatory, just for safty purpose check if file is not selected
+    if not file.filename:
+        raise HTTPException(
+            status_code=400,
+            detail="File not selected",
+        )
 
     # Check file extension for .pdf
-    if not file.filename.lower().endswith(".pdf"):raise HTTPException(status_code=400,detail="Only PDF files are allowed",)
+    if not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(
+            status_code=400,
+            detail="Only PDF files are allowed",
+        )
 
-    # A user could rename a text file: notes.txt → notes.pdf, so also check content type 
+    # A user could rename a text file: notes.txt → notes.pdf, so also check content type
     if file.content_type != "application/pdf":
-        raise HTTPException(status_code=400,detail="Invalid file content type",)
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid file content type",
+        )
 
     if not file.size:
         raise HTTPException(status_code=400, detail="Uploaded file is empty")
 
     if file.size > MAX_FILE_SIZE:
-        raise HTTPException(status_code=413, detail=f"PDF must not be larger than {MAX_MB} MB")
+        raise HTTPException(
+            status_code=413, detail=f"PDF must not be larger than {MAX_MB} MB"
+        )
 
     # Every PDF begins with a short signature (a "magic number") such as %PDF-1.7, where the number is the version
     if await file.read(5) != b"%PDF-":
         raise HTTPException(status_code=400, detail="Invalid PDF file")
 
-
     # moves the file pointer (also called a cursor) back to the start of the file
     await file.seek(0)  # rewind before uploading
-        
 
     # FILE IS READY TO UPLOAD
-    
-    
+
     # 1. Generate a unique filename
     file_name = uuid4().hex
-   
+
     # 2. Upload to S3 using boto3 object
-    s3.upload_fileobj(file.file, S3_BUCKET_NAME, f"{file_name}.pdf")    # FILE_OBJ, S3_BUCKET_NAME, FILE_NAME
-    
+    s3.upload_fileobj(
+        file.file, S3_BUCKET_NAME, f"{file_name}.pdf"
+    )  # FILE_OBJ, S3_BUCKET_NAME, FILE_NAME
+
     s3_key = f"{file_name}.pdf"
 
-    db = SessionLocal()
     try:
         # 3. Save the file metadata to the database
         new_note = Note(
@@ -97,11 +111,7 @@ async def upload_note(
         db.rollback()
         print(f"Error occurred while saving note: {e}")
         raise
-    finally:
-        db.close()
-    
-    
-    
+
     return {
         "message": "Notes uploaded successfully",
         "note": {
