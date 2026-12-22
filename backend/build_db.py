@@ -1,6 +1,4 @@
-from models import (
-    Base,
-)  # ORM models are imported in __init__.py for their class definition
+from models import Base     # ORM models are imported in __init__.py for their class definition
 from db.session import engine
 
 

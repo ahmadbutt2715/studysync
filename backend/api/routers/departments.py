@@ -18,13 +18,18 @@ def get_departments(university_id: int):
     db = SessionLocal()
 
     try:
-
-        query = (
-            select(UniversityDepartment.department_id, Department.name)
-            .join(Department, Department.id == UniversityDepartment.department_id)
-            .where(UniversityDepartment.university_id == university_id)
-        )
-        rows = db.execute(query).all()  # list of Rows
+        if university_id == 0:
+            # If university_id is 0, return all departments
+            rows = db.query(Department).all()
+            # [{id: 1, department_id: 1, name: "Computer Science"}]
+            return [{"id": row.id, "name": row.name} for row in rows]
+        else:
+            query = (
+                select(UniversityDepartment.department_id, Department.name)
+                .join(Department, Department.id == UniversityDepartment.department_id)
+                .where(UniversityDepartment.university_id == university_id)
+            )
+            rows = db.execute(query).all()  # list of Rows
 
         if not rows:
             # Check for the university in the database
