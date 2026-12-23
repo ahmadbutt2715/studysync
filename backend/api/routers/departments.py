@@ -1,21 +1,23 @@
 # /api/v1/departments
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from models.university_departments_model import UniversityDepartment
 from models.departments_model import Department
-from db.session import SessionLocal
 from sqlalchemy import select
 
 # Imports for error Handling
 from models.universities_model import University
 from sqlalchemy.exc import SQLAlchemyError
 
+# Database dependency import
+from dependencies.database import get_db
+from sqlalchemy.orm import Session
+
 router = APIRouter(prefix="/departments", tags=["Departments"])
 
 
 @router.get("/{university_id}")
-def get_departments(university_id: int):
-    db = SessionLocal()
+def get_departments(university_id: int, db: Session = Depends(get_db)):
 
     try:
         if university_id == 0:
@@ -58,9 +60,6 @@ def get_departments(university_id: int):
         raise HTTPException(
             status_code=500, detail="Database error while retrieving departments."
         )
-
-    finally:
-        db.close()
 
     # [{id: 1, department_id: 1, name: "Computer Science"}]
     return [{"id": row.department_id, "name": row.name} for row in rows]
