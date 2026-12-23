@@ -1,9 +1,8 @@
 # /api/v1/courses
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Depends
 from models.courses_model import Course
 from models.course_offering_model import CourseOffering
-from db.session import SessionLocal
 from sqlalchemy import select, and_
 
 # Imports for error Handling
@@ -11,6 +10,11 @@ from models.universities_model import University
 from models.university_departments_model import UniversityDepartment
 from models.departments_model import Department
 from sqlalchemy.exc import SQLAlchemyError
+
+# Database dependency import
+
+from dependencies.database import get_db
+from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/courses", tags=["Courses"])
 
@@ -24,8 +28,8 @@ def get_courses(
         ...,
     ),
     semester: int = Query(...),
+    db: Session = Depends(get_db),
 ):
-    db = SessionLocal()
 
     try:
         # Check semester
@@ -97,8 +101,6 @@ def get_courses(
         raise HTTPException(
             status_code=500, detail="Database error while retrieving courses"
         )
-    finally:
-        db.close()
 
     # [{id: 1, name: "Programming Fundamental"}]
     return [{"id": row.course_id, "name": row.name} for row in rows]
