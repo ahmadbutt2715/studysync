@@ -1,3 +1,8 @@
+import 'dart:math';
+import 'dart:developer' as developer;
+
+import 'package:frontend/models/university.dart';
+import 'package:frontend/services.dart/remote_services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 
@@ -14,6 +19,38 @@ class UploadScreen extends StatefulWidget {
 }
 
 class _UploadScreenState extends State<UploadScreen> {
+  List<University> universities = [];
+  bool isLoadingUniversities = true;
+  String? universityLoadError;
+
+  Future<void> getAllUniversities() async {
+    try {
+      final result = await RemoteService().getUniversities();
+      if (!mounted) return;
+
+      setState(() {
+        universities = result;
+        isLoadingUniversities = false;
+      });
+    } catch (error) {
+      debugPrint('Failed to load universities: $error');
+      if (!mounted) return;
+
+      setState(() {
+        isLoadingUniversities = false;
+        universityLoadError = 'Unable to load universities. Check that the backend is running and accessible.';
+      });
+    }
+  }
+
+  void retryLoadingUniversities() {
+    setState(() {
+      isLoadingUniversities = true;
+      universityLoadError = null;
+    });
+    getAllUniversities();
+  }
+
   String selectedType = 'Lecture Notes';
   PlatformFile? selectedFile;
 
@@ -28,6 +65,13 @@ class _UploadScreenState extends State<UploadScreen> {
         selectedFile = file;
       });
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    getAllUniversities();
   }
 
   @override
@@ -195,26 +239,39 @@ class _UploadScreenState extends State<UploadScreen> {
                               border: _fieldBorder,
                             ),
                             hint: const Text('Select your university'),
-                            items: [
-                              DropdownMenuItem(
-                                value: 'Arid university',
-                                child: Text('Arid university'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'Islamic university',
-                                child: Text('Islamic university'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'Numl',
-                                child: Text('NUML'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'IQRA university',
-                                child: Text('IQRA university'),
-                              ),
-                            ],
+                            items: universities
+                                .map(
+                                  (university) => DropdownMenuItem<String>(
+                                    value: university.name,
+                                    child: Text(university.name),
+                                  ),
+                                )
+                                .toList(),
                             onChanged: (value) {},
                           ),
+                          if (isLoadingUniversities)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 8),
+                              child: Text('Loading universities...'),
+                            )
+                          else if (universityLoadError != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    universityLoadError!,
+                                    style: const TextStyle(color: Colors.red),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: retryLoadingUniversities,
+                                    icon: const Icon(Icons.refresh),
+                                    label: const Text('Retry'),
+                                  ),
+                                ],
+                              ),
+                            ),
                           const SizedBox(height: 24),
                           Row(
                             children: [
@@ -492,7 +549,7 @@ class _UploadScreenState extends State<UploadScreen> {
                       ),
                     ),
                     onPressed: () {
-                      print('uploaded successfully');
+                      developer.log('Upload Notes button pressed');
                     },
                     icon: const Icon(Icons.upload, size: 18),
                     label: const Text('Upload Notes'),
