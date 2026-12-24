@@ -1,6 +1,7 @@
-import 'dart:math';
 import 'dart:developer' as developer;
 
+import 'package:frontend/models/course.dart';
+import 'package:frontend/models/department.dart';
 import 'package:frontend/models/university.dart';
 import 'package:frontend/services.dart/remote_services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +23,19 @@ class _UploadScreenState extends State<UploadScreen> {
   List<University> universities = [];
   bool isLoadingUniversities = true;
   String? universityLoadError;
+
+  int? selectedUniversityId;
+  int? selectedDepartmentId;
+  int? selectedSemesterId;
+  int? selectedCourseId;
+
+  List<Department> departments = [];
+  bool isLoadingDepartments = false;
+  String? departmentLoadError;
+
+  List<Course> courses = [];
+  bool isLoadingCourses = false;
+  String? courseLoadError;
 
   Future<void> getAllUniversities() async {
     try {
@@ -51,7 +65,69 @@ class _UploadScreenState extends State<UploadScreen> {
     getAllUniversities();
   }
 
-  String selectedType = 'Lecture Notes';
+  Future<void> getDepartmentsForUniversity(int universityId) async {
+    setState(() {
+      isLoadingDepartments = true;
+      departmentLoadError = null;
+      departments = [];
+    });
+
+    try {
+      final result = await RemoteService().getDepartments(universityId);
+      if (!mounted) return;
+
+      setState(() {
+        departments = result;
+        isLoadingDepartments = false;
+      });
+    } catch (error) {
+      debugPrint('Failed to load departments: $error');
+      if (!mounted) return;
+
+      setState(() {
+        isLoadingDepartments = false;
+        departmentLoadError = 'Unable to load departments. Please try again.';
+      });
+    }
+  }
+
+  Future<void> getCoursesForSelection() async {
+    final universityId = selectedUniversityId;
+    final departmentId = selectedDepartmentId;
+    final semesterId = selectedSemesterId;
+    if (universityId == null || departmentId == null || semesterId == null) {
+      return;
+    }
+
+    setState(() {
+      isLoadingCourses = true;
+      courseLoadError = null;
+      courses = [];
+    });
+
+    try {
+      final result = await RemoteService().getCourses(
+        universityId,
+        departmentId,
+        semesterId,
+      );
+      if (!mounted) return;
+
+      setState(() {
+        courses = result;
+        isLoadingCourses = false;
+      });
+    } catch (error) {
+      debugPrint('Failed to load courses: $error');
+      if (!mounted) return;
+
+      setState(() {
+        isLoadingCourses = false;
+        courseLoadError = 'Unable to load courses. Please try again.';
+      });
+    }
+  }
+
   PlatformFile? selectedFile;
 
   Future<void> pickFile() async {
@@ -96,92 +172,6 @@ class _UploadScreenState extends State<UploadScreen> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              Container(
-                padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-                width: double.infinity,
-                color: const Color.fromARGB(255, 250, 250, 250),
-                child: Text(
-                  'Resource Type',
-                  style: TextStyle(fontSize: 16, color: Color(0xFF0F172A)),
-                ),
-              ),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-
-                child: Row(
-                  children: [
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: selectedType == 'Lecture Notes'
-                            ? const Color(0xFF1D4ED8)
-                            : Colors.white,
-                        foregroundColor: selectedType == 'Lecture Notes'
-                            ? Colors.white
-                            : Colors.black,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          selectedType = 'Lecture Notes';
-                        });
-                        // Handle button press
-                      },
-                      child: const Text('Lecture Notes'),
-                    ),
-                    SizedBox(width: 10), // Add some spacing between buttons
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: selectedType == 'Past Papers'
-                            ? const Color(0xFF1D4ED8)
-                            : Colors.white,
-                        foregroundColor: selectedType == 'Past Papers'
-                            ? Colors.white
-                            : Colors.black,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          selectedType = 'Past Papers';
-                        }); // Handle button press
-                      },
-                      child: const Text('Past Papers'),
-                    ),
-                    SizedBox(width: 10), // Add some spacing between buttons
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: selectedType == "Slides"
-                            ? const Color(0xFF1D4ED8)
-                            : Colors.white,
-                        foregroundColor: selectedType == 'Slides'
-                            ? Colors.white
-                            : Colors.black,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          selectedType = "Slides";
-                        }); // Handle button press
-                      },
-                      child: const Text('Slides'),
-                    ),
-                    SizedBox(width: 10), // Add some spacing between buttons
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: selectedType == 'Study'
-                            ? const Color(0xFF1D4ED8)
-                            : Colors.white,
-                        foregroundColor: selectedType == 'Study'
-                            ? Colors.white
-                            : Colors.black,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          selectedType = 'Study';
-                        });
-                        // Handle button press
-                      },
-                      child: const Text('Study'),
-                    ),
-                  ],
-                ),
-              ),
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(24),
@@ -228,7 +218,8 @@ class _UploadScreenState extends State<UploadScreen> {
                           const SizedBox(height: 28),
                           const Text('University', style: _fieldLabelStyle),
                           const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
+                          DropdownButtonFormField<int>(
+                            initialValue: selectedUniversityId,
                             menuMaxHeight: 200,
                             isExpanded: true,
                             decoration: const InputDecoration(
@@ -241,13 +232,30 @@ class _UploadScreenState extends State<UploadScreen> {
                             hint: const Text('Select your university'),
                             items: universities
                                 .map(
-                                  (university) => DropdownMenuItem<String>(
-                                    value: university.name,
+                                  (university) => DropdownMenuItem<int>(
+                                    value: university.id,
                                     child: Text(university.name),
                                   ),
                                 )
                                 .toList(),
-                            onChanged: (value) {},
+                            onChanged:
+                                isLoadingUniversities || universities.isEmpty
+                                ? null
+                                : (value) {
+                                    setState(() {
+                                      if (selectedUniversityId != value) {
+                                        selectedDepartmentId = null;
+                                        selectedSemesterId = null;
+                                        selectedCourseId = null;
+                                        departments = [];
+                                        courses = [];
+                                      }
+                                      selectedUniversityId = value;
+                                    });
+                                    if (value != null) {
+                                      getDepartmentsForUniversity(value);
+                                    }
+                                  },
                           ),
                           if (isLoadingUniversities)
                             const Padding(
@@ -284,7 +292,11 @@ class _UploadScreenState extends State<UploadScreen> {
                                       style: _fieldLabelStyle,
                                     ),
                                     const SizedBox(height: 8),
-                                    DropdownButtonFormField<String>(
+                                    DropdownButtonFormField<int>(
+                                      key: ValueKey(
+                                        'department-$selectedUniversityId',
+                                      ),
+                                      initialValue: selectedDepartmentId,
                                       menuMaxHeight: 200,
                                       isExpanded: true,
                                       decoration: const InputDecoration(
@@ -294,31 +306,55 @@ class _UploadScreenState extends State<UploadScreen> {
                                         ),
                                         border: _fieldBorder,
                                       ),
-                                      hint: const Text('Select department'),
-                                      items: [
-                                        DropdownMenuItem(
-                                          value: 'Computer Science',
-                                          child: Text('Computer Science'),
-                                        ),
-                                        DropdownMenuItem(
-                                          value: 'Business',
-                                          child: Text('Business'),
-                                        ),
-                                        DropdownMenuItem(
-                                          value: 'Humanities',
-                                          child: Text('Humanities'),
-                                        ),
-                                        DropdownMenuItem(
-                                          value: 'Social Sciences',
-                                          child: Text('Social Sciences'),
-                                        ),
-                                        DropdownMenuItem(
-                                          value: 'IT',
-                                          child: Text('IT'),
-                                        ),
-                                      ],
-                                      onChanged: (value) {},
+                                      hint: Text(
+                                        selectedUniversityId == null
+                                            ? 'Select university first'
+                                            : 'Select department',
+                                      ),
+                                      items: departments
+                                          .map(
+                                            (department) =>
+                                                DropdownMenuItem<int>(
+                                                  value: department.id,
+                                                  child: Text(department.name),
+                                                ),
+                                          )
+                                          .toList(),
+                                      onChanged:
+                                          selectedUniversityId == null ||
+                                              isLoadingDepartments
+                                          ? null
+                                          : (value) {
+                                              setState(() {
+                                                if (selectedDepartmentId !=
+                                                    value) {
+                                                  selectedSemesterId = null;
+                                                  selectedCourseId = null;
+                                                  courses = [];
+                                                }
+                                                selectedDepartmentId = value;
+                                              });
+                                              if (value != null &&
+                                                  selectedSemesterId != null) {
+                                                getCoursesForSelection();
+                                              }
+                                            },
                                     ),
+                                    if (isLoadingDepartments)
+                                      const Padding(
+                                        padding: EdgeInsets.only(top: 8),
+                                        child: Text('Loading departments...'),
+                                      )
+                                    else if (departmentLoadError != null)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 8),
+                                        child: Text(
+                                          departmentLoadError!,
+                                          style: const TextStyle(
+                                            color: Colors.red,
+                                          ),
+                                        ),
+                                      ),
                                   ],
                                 ),
                               ),
@@ -332,7 +368,11 @@ class _UploadScreenState extends State<UploadScreen> {
                                       style: _fieldLabelStyle,
                                     ),
                                     const SizedBox(height: 8),
-                                    DropdownButtonFormField<String>(
+                                    DropdownButtonFormField<int>(
+                                      key: ValueKey(
+                                        'semester-$selectedDepartmentId',
+                                      ),
+                                      initialValue: selectedSemesterId,
                                       menuMaxHeight: 200,
                                       isExpanded: true,
                                       decoration: const InputDecoration(
@@ -342,38 +382,56 @@ class _UploadScreenState extends State<UploadScreen> {
                                         ),
                                         border: _fieldBorder,
                                       ),
-                                      hint: const Text('Select semester'),
+                                      hint: Text(
+                                        selectedDepartmentId == null
+                                            ? 'Select department first'
+                                            : 'Select semester',
+                                      ),
                                       items: [
                                         DropdownMenuItem(
-                                          value: 'Semester 1',
+                                          value: 1,
                                           child: Text('Semester 1'),
                                         ),
                                         DropdownMenuItem(
-                                          value: 'Semester 2',
+                                          value: 2,
                                           child: Text('Semester 2'),
                                         ),
                                         DropdownMenuItem(
-                                          value: 'Semester 3',
+                                          value: 3,
                                           child: Text('Semester 3'),
                                         ),
                                         DropdownMenuItem(
-                                          value: 'Semester 4',
+                                          value: 4,
                                           child: Text('Semester 4'),
                                         ),
                                         DropdownMenuItem(
-                                          value: 'Semester 5',
+                                          value: 5,
                                           child: Text('Semester 5'),
                                         ),
                                         DropdownMenuItem(
-                                          value: 'Semester 6',
+                                          value: 6,
                                           child: Text('Semester 6'),
                                         ),
                                         DropdownMenuItem(
-                                          value: 'Semester 7',
+                                          value: 7,
                                           child: Text('Semester 7'),
                                         ),
                                       ],
-                                      onChanged: (value) {},
+                                      onChanged: selectedDepartmentId == null
+                                          ? null
+                                          : (value) {
+                                              setState(() {
+                                                if (selectedSemesterId !=
+                                                    value) {
+                                                  selectedCourseId = null;
+                                                  courses = [];
+                                                }
+                                                selectedSemesterId = value;
+                                              });
+                                              if (value != null) {
+                                                getCoursesForSelection();
+                                              }
+                                            },
                                     ),
                                   ],
                                 ),
@@ -383,10 +441,16 @@ class _UploadScreenState extends State<UploadScreen> {
                           const SizedBox(height: 24),
                           const Text('Course', style: _fieldLabelStyle),
                           const SizedBox(height: 8),
-                          DropdownButtonFormField<String>(
+                          DropdownButtonFormField<int>(
+                            key: ValueKey('course-$selectedSemesterId'),
+                            initialValue: selectedCourseId,
                             menuMaxHeight: 200,
                             isExpanded: true,
-                            hint: const Text('Select course'),
+                            hint: Text(
+                              selectedSemesterId == null
+                                  ? 'Select semester first'
+                                  : 'Select course',
+                            ),
                             decoration: const InputDecoration(
                               contentPadding: EdgeInsets.symmetric(
                                 horizontal: 12,
@@ -394,22 +458,35 @@ class _UploadScreenState extends State<UploadScreen> {
                               ),
                               border: _fieldBorder,
                             ),
-                            items: const [
-                              DropdownMenuItem(
-                                value: 'Programming',
-                                child: Text('Programming'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'Databases',
-                                child: Text('Databases'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'Networks',
-                                child: Text('Networks'),
-                              ),
-                            ],
-                            onChanged: (value) {},
+                            items: courses
+                                .map(
+                                  (course) => DropdownMenuItem<int>(
+                                    value: course.id,
+                                    child: Text(course.name),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: selectedSemesterId == null
+                                ? null
+                                : (value) {
+                                    setState(() {
+                                      selectedCourseId = value;
+                                    });
+                                  },
                           ),
+                          if (isLoadingCourses)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 8),
+                              child: Text('Loading courses...'),
+                            )
+                          else if (courseLoadError != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                courseLoadError!,
+                                style: const TextStyle(color: Colors.red),
+                              ),
+                            ),
                         ],
                       ),
                     ),

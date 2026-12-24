@@ -35,6 +35,11 @@ def get_courses(
         # Check semester
         if semester < 1 or semester > 8:
             raise HTTPException(status_code=400, detail="Semester must be from 1 to 8")
+        
+         # If university_id is 0, return all departments
+        if university_id == 0:
+            rows = db.query(Course).all()
+            return [{"id": row.id, "name": row.name} for row in rows]
 
         query = (
             select(CourseOffering.course_id, Course.name)

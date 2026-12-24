@@ -24,14 +24,14 @@ class MainApp extends StatelessWidget {
           onSurface: textPrimary,
           onSurfaceVariant: textSecondary,
         ),
-        scaffoldBackgroundColor: background,
+        scaffoldBackgroundColor: Colors.white,
         inputDecorationTheme: const InputDecorationThemeData(
           filled: true,
           fillColor: textOnPrimary,
           border: OutlineInputBorder(),
         ),
       ),
-      home: HomePage(),
+      home: const HomePage(),
     );
   }
 }
